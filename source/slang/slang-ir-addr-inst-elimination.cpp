@@ -181,6 +181,12 @@ struct AddressInstEliminationContext
                 case kIROp_GetOffsetPtr:
                     break;
                 default:
+                    // Atomic operations need their real address operand, so unlike
+                    // loads/stores/calls they cannot be rewritten into value-based
+                    // forms. Leave the address use as-is; differentiation treats
+                    // the atomic as a non-differentiable side effect.
+                    if (as<IRAtomicOperation>(use->getUser()))
+                        break;
                     sink->diagnose(Diagnostics::UnsupportedUseOfLValueForAutoDiff{
                         .location = use->getUser()->sourceLoc,
                     });

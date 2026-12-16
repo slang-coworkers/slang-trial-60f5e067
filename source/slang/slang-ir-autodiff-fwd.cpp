@@ -2714,6 +2714,21 @@ struct ForwardDiffTranslationContext
         case kIROp_BitNot:
         case kIROp_BitXor:
         case kIROp_BitOr:
+            // Atomic operations are non-differentiable side effects: they
+            // read and write memory, but never produce derivative values.
+        case kIROp_AtomicLoad:
+        case kIROp_AtomicStore:
+        case kIROp_AtomicInc:
+        case kIROp_AtomicDec:
+        case kIROp_AtomicAdd:
+        case kIROp_AtomicSub:
+        case kIROp_AtomicAnd:
+        case kIROp_AtomicOr:
+        case kIROp_AtomicXor:
+        case kIROp_AtomicMin:
+        case kIROp_AtomicMax:
+        case kIROp_AtomicExchange:
+        case kIROp_AtomicCompareExchange:
         case kIROp_BitCast:
         case kIROp_Lsh:
         case kIROp_Rsh:
